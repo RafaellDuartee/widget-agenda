@@ -12,37 +12,47 @@ struct SetupView: View {
     @State private var pickFile = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Image(systemName: "calendar")
-                    .font(.system(size: 46, weight: .light))
-                    .foregroundColor(Color.red)
-                Text("Agenda")
-                    .font(.system(size: 26, weight: .semibold))
-                Text("Seus eventos do Google Calendar, os mesmos que o Notion Calendar mostra, no widget da mesa e nesta janela.")
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(Color.secondary)
-                    .frame(maxWidth: 440)
-                if store.phase == .needsClient {
-                    clientStep
-                } else {
-                    signInStep
-                }
-                if let m = store.message {
-                    Text(m)
-                        .foregroundColor(Color.red)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 440)
-                }
+        // O ImageRenderer das previas nao desenha o conteudo de um ScrollView,
+        // entao nas previas o conteudo vai direto, sem rolagem.
+        Group {
+            if store.previewMode {
+                content
+            } else {
+                ScrollView { content }
             }
-            .padding(32)
-            .frame(maxWidth: .infinity)
         }
         .fileImporter(isPresented: $pickFile, allowedContentTypes: [UTType.json]) { result in
             if case .success(let url) = result {
                 store.importClient(url)
             }
         }
+    }
+
+    private var content: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "calendar")
+                .font(.system(size: 46, weight: .light))
+                .foregroundColor(Color.red)
+            Text("Agenda")
+                .font(.system(size: 26, weight: .semibold))
+            Text("Seus eventos do Google Calendar, os mesmos que o Notion Calendar mostra, no widget da mesa e nesta janela.")
+                .multilineTextAlignment(.center)
+                .foregroundColor(Color.secondary)
+                .frame(maxWidth: 440)
+            if store.phase == .needsClient {
+                clientStep
+            } else {
+                signInStep
+            }
+            if let m = store.message {
+                Text(m)
+                    .foregroundColor(Color.red)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 440)
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity)
     }
 
     private var clientStep: some View {
