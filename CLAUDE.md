@@ -125,6 +125,8 @@ log show --last 10m --style compact --predicate 'process == "chronod" AND catego
 - 15/12/2026: projeto criado. Primeira versão escrita sem compilar localmente (o Rafael não quer build no Mac dele). Toda conferência de compilação e visual vem do CI.
 - Credencial do Google em modo de teste: o refresh token expira em 7 dias. A solução é publicar o app (docs/GOOGLE-CLOUD.md, passo 6).
 - Login do Google: tela de "app não verificado" é esperada, porque o app não passa pela verificação do Google.
+- `brew install xcodegen` compila do zero na máquina `macos-26-intel` (Homebrew Tier 3) e levou 8 minutos, estourando o limite de 10. O `build.sh` baixa o binário pronto, com versão e SHA-256 fixos.
+- Regra do Rafael: execução que passar de 10 minutos é cancelada e disparada de novo. Primeira execução (arm64) ficou 10 minutos na fila.
 - Não chamar `reloadAllTimelines()` de programa solto (seção 6 do guia).
 - Compilar a extensão só com `xcodebuild` (XcodeGen), nunca com `swiftc` direto (seção 3 do guia). O `swiftc` direto só é usado na ferramenta de prévias.
 - No gerador de prévias, controles do AppKit (Picker, TextField, Toggle, List) saem como placeholder no `ImageRenderer`. Por isso a barra da janela usa botões e estilos feitos só com SwiftUI.
