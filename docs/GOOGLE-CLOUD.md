@@ -14,10 +14,11 @@ Use a conta do Google que tem os seus calendários.
    - E-mail de suporte: o seu.
    - Público: Externo.
    - E-mail de contato: o seu. Aceite os termos e clique em "Criar".
-5. Em "Acesso a dados" (ou "Escopos"), clique em "Adicionar ou remover escopos", procure por calendar.readonly, marque o escopo "Google Calendar API, .../auth/calendar.readonly" e salve.
-6. Em "Público", clique em "Publicar app" e confirme. Isso é importante: com o app em modo de teste, o Google desconecta o login a cada 7 dias. Publicado, o login dura. Não precisa enviar para verificação do Google, porque só você usa o app.
-7. Vá em "Clientes" (ou "Credenciais" e depois "Criar credenciais", "ID do cliente OAuth"). Em "Tipo de aplicativo" escolha "App para computador" (Desktop app). Nome: Agenda. Clique em "Criar".
-8. Na janela que abrir, clique em "Fazer o download do JSON". Guarde o arquivo.
+5. Em "Acesso a dados" (ou "Escopos"), clique em "Adicionar ou remover escopos", procure por calendar.readonly, marque o escopo "Google Calendar API, .../auth/calendar.readonly" e salve. Se a Google Calendar API não aparecer na lista, a API ainda não está ativada (volte ao passo 3), ou então cole o escopo `https://www.googleapis.com/auth/calendar.readonly` em "Adicionar escopos manualmente". Marque só esse escopo.
+6. Antes de publicar, abra "Branding" e preencha: página inicial do aplicativo (pode ser o endereço do repositório no GitHub), link da política de privacidade (o endereço do arquivo PRIVACIDADE.md do repositório) e o seu e-mail de contato. Em "Domínios autorizados", adicione `github.com`. Sem isso o botão "Publicar app" fica desativado. Salve.
+7. Em "Público", clique em "Publicar app" e confirme. Isso é importante: com o app em modo de teste, o Google desconecta o login a cada 7 dias. Publicado, o login dura. Não precisa enviar para verificação do Google, porque só você usa o app.
+8. Vá em "Clientes" (ou "Credenciais" e depois "Criar credenciais", "ID do cliente OAuth"). Em "Tipo de aplicativo" escolha "App para computador" (Desktop app). Nome: Agenda. Clique em "Criar".
+9. Na janela que abrir, clique em "Fazer o download do JSON". Guarde o arquivo.
 
 ## No app Agenda
 
@@ -36,5 +37,7 @@ Use a conta do Google que tem os seus calendários.
 ## Se algo der errado
 
 - "A Google Calendar API não está ativada": volte ao passo 3 e ative a API no projeto certo.
-- "access_denied" ou tela de erro 403 no login: confirme que o app está publicado (passo 6) ou, em modo de teste, que o seu e-mail está na lista de usuários de teste.
-- O login funcionou por alguns dias e depois pediu de novo: o app estava em modo de teste. Publique (passo 6) e entre de novo.
+- "access_denied" ou tela de erro 403 no login: confirme que o app está publicado (passo 7) ou, em modo de teste, que o seu e-mail está na lista de usuários de teste.
+- O login funcionou por alguns dias e depois pediu de novo: o app estava em modo de teste. Publique (passo 7) e entre de novo.
+- Erro 500 na tela de consentimento do Google, logo depois de criar ou mudar a configuração: o Google pode levar alguns minutos para aplicar. Espere e clique em "Tentar de novo" na Agenda (o botão cancela a espera anterior e abre um login novo).
+- A janela da Agenda não aparece: com várias telas ela pode estar em outra. A versão 1.0.1 abre na tela do mouse.

@@ -123,12 +123,17 @@ log show --last 10m --style compact --predicate 'process == "chronod" AND catego
 ## 9. Histórico e armadilhas
 
 - 15/12/2026: projeto criado. Primeira versão escrita sem compilar localmente (o Rafael não quer build no Mac dele). Toda conferência de compilação e visual vem do CI.
-- Credencial do Google em modo de teste: o refresh token expira em 7 dias. A solução é publicar o app (docs/GOOGLE-CLOUD.md, passo 6).
+- Credencial do Google em modo de teste: o refresh token expira em 7 dias. A solução é publicar o app (docs/GOOGLE-CLOUD.md, passo 7).
 - Login do Google: tela de "app não verificado" é esperada, porque o app não passa pela verificação do Google.
 - `brew install xcodegen` compila do zero na máquina `macos-26-intel` (Homebrew Tier 3) e levou 8 minutos, estourando o limite de 10. O `build.sh` baixa o binário pronto, com versão e SHA-256 fixos.
 - Regra do Rafael: execução que passar de 10 minutos é cancelada e disparada de novo. Primeira execução (arm64) ficou 10 minutos na fila.
 - 1.0.1: o botão "Entrar com o Google" ficava desativado por até 5 minutos se a página do Google desse erro (o app esperava a volta do login). Agora um novo clique cancela a espera e começa outro login ("Tentar de novo"). A janela também passou a abrir na tela onde está o mouse (com várias telas ela abria em outra).
 - Login do Google com erro 500 na tela de consentimento logo depois de criar a credencial, publicar o app e declarar o escopo: causa não confirmada, pode ser demora de propagação do Google.
+- 15/12/2026, confirmado no Mac do Rafael com a 1.0.1: login com o Google, sincronização, widget grande na mesa com os eventos reais (modo translúcido) e janela. Depois disso o ramo `dev` foi para o `main`.
+- Galeria de widgets: o widget demorou a aparecer. Funcionou depois de recadastrar o app e reiniciar os serviços (`lsregister -f -R` no app, `pluginkit -a` no appex e `killall chronod NotificationCenter`). O log do `chronod` já mostrava as prévias sendo montadas, então a causa pode ter sido só cache. Causa não confirmada.
+- No `zsh`, `log` é um comando interno do shell. Para ler o log do macOS use `/usr/bin/log show ...`. Com o `log` puro a consulta falha e parece que o log está vazio.
+- Com várias telas, a janela abria na tela onde estava o app anterior, longe do mouse. Corrigido na 1.0.1 (abre na tela do mouse).
+- O Google só libera "Publicar app" com nome, e-mail de suporte, página inicial e política de privacidade preenchidos (aba Branding), e pede `github.com` em domínios autorizados. A política fica em `PRIVACIDADE.md`. O link no Google Cloud deve apontar para o arquivo no `main`.
 - Não chamar `reloadAllTimelines()` de programa solto (seção 6 do guia).
 - Compilar a extensão só com `xcodebuild` (XcodeGen), nunca com `swiftc` direto (seção 3 do guia). O `swiftc` direto só é usado na ferramenta de prévias.
 - No gerador de prévias, `ScrollView` também sai em branco no `ImageRenderer` (as telas de configuração ficaram brancas). Em modo de prévia (`store.previewMode`) o conteúdo vai direto, sem rolagem.
@@ -137,7 +142,8 @@ log show --last 10m --style compact --predicate 'process == "chronod" AND catego
 
 ## 10. Ideias e pendências
 
-1. Confirmar no Mac do Rafael: aparição do widget na galeria, atualização em segundos, modo vibrante e a janela.
+1. Falta o Rafael confirmar: atualização em segundos depois de mudar um evento e clique no widget abrindo a janela.
+1b. Ícone na barra de menu (o Rafael aceita; hoje o app não tem ícone nenhum). Fazer depois que o resto estiver estável.
 2. Mais de uma conta do Google (por exemplo a de trabalho), se virar necessidade.
 3. Mostrar o fuso de outros países como o Notion Calendar (CDT, EST) na janela.
 4. Conta Apple Developer (US$ 99 por ano): notarização, sem quarentena e App Group (seção 4 do guia).
