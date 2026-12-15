@@ -129,6 +129,8 @@ log show --last 10m --style compact --predicate 'process == "chronod" AND catego
 - Regra do Rafael: execução que passar de 10 minutos é cancelada e disparada de novo. Primeira execução (arm64) ficou 10 minutos na fila.
 - Não chamar `reloadAllTimelines()` de programa solto (seção 6 do guia).
 - Compilar a extensão só com `xcodebuild` (XcodeGen), nunca com `swiftc` direto (seção 3 do guia). O `swiftc` direto só é usado na ferramenta de prévias.
+- No gerador de prévias, `ScrollView` também sai em branco no `ImageRenderer` (as telas de configuração ficaram brancas). Em modo de prévia (`store.previewMode`) o conteúdo vai direto, sem rolagem.
+- A velocidade da `macos-26-intel` varia: a mesma compilação levou de 4 a mais de 10 minutos. Execução cancelada pelo limite de 10 minutos estava sem erro, só lenta.
 - No gerador de prévias, controles do AppKit (Picker, TextField, Toggle, List) saem como placeholder no `ImageRenderer`. Por isso a barra da janela usa botões e estilos feitos só com SwiftUI.
 
 ## 10. Ideias e pendências
