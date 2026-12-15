@@ -11,6 +11,7 @@ enum AgendaError: Error, LocalizedError {
     case needsSignIn
     case oauth(String)
     case http(Int, String)
+    case cancelled
 
     var errorDescription: String? {
         switch self {
@@ -18,6 +19,7 @@ enum AgendaError: Error, LocalizedError {
         case .needsSignIn: return "É preciso entrar com o Google de novo."
         case .oauth(let m): return m
         case .http(let code, let m): return m.isEmpty ? "Erro \(code) do Google." : m
+        case .cancelled: return "Login cancelado."
         }
     }
 }
@@ -46,6 +48,7 @@ struct AuthState: Codable {
 final class GoogleAuth {
     private(set) var state = AuthState()
     private let fileURL: URL
+    private var activeServer: LoopbackServer?
 
     init(load: Bool = true) {
         fileURL = AgendaPaths.privateDir().appendingPathComponent("auth.json")
@@ -127,6 +130,11 @@ final class GoogleAuth {
 
     // MARK: Fluxo de login
 
+    // Encerra a espera de um login em andamento (por exemplo, a pagina do Google deu erro).
+    func cancelSignIn() {
+        activeServer?.cancel()
+    }
+
     func signIn() async throws {
         guard hasClient else { throw AgendaError.notConfigured }
         let verifier = Self.randomString(64)
@@ -134,7 +142,11 @@ final class GoogleAuth {
         let stateParam = Self.randomString(24)
 
         let server = try LoopbackServer()
-        defer { server.close() }
+        activeServer = server
+        defer {
+            server.close()
+            if activeServer === server { activeServer = nil }
+        }
         let redirect = "http://127.0.0.1:\(server.port)"
 
         var comps = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
@@ -158,6 +170,7 @@ final class GoogleAuth {
             }
         }
         guard let q = query else {
+            if server.wasCancelled { throw AgendaError.cancelled }
             throw AgendaError.oauth("O tempo para entrar acabou. Tente de novo.")
         }
         if let err = q["error"] {
@@ -260,7 +273,13 @@ final class GoogleAuth {
 // Servidor minimo que escuta so em 127.0.0.1 e atende uma unica volta do login.
 final class LoopbackServer {
     private var fd: Int32 = -1
+    private var cancelled = false
     let port: UInt16
+
+    var wasCancelled: Bool { cancelled }
+
+    // Faz a espera terminar em ate 1 segundo.
+    func cancel() { cancelled = true }
 
     init() throws {
         let s = socket(AF_INET, SOCK_STREAM, 0)
@@ -310,6 +329,7 @@ final class LoopbackServer {
     func waitForCallback(timeout: TimeInterval) -> [String: String]? {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
+            if cancelled { return nil }
             let listenFd = fd
             if listenFd < 0 { return nil }
             var pfd = pollfd(fd: listenFd, events: Int16(POLLIN), revents: 0)

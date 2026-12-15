@@ -108,17 +108,23 @@ struct SetupView: View {
                 .foregroundColor(Color.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 440)
-            Button("Entrar com o Google") {
+            Button(store.signingIn ? "Tentar de novo" : "Entrar com o Google") {
                 store.signIn()
             }
             .buttonStyle(PillButtonStyle(prominent: true))
-            .disabled(store.signingIn)
             if store.signingIn {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Aguardando você concluir no navegador...")
-                        .font(.callout)
+                VStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Aguardando você concluir no navegador...")
+                            .font(.callout)
+                            .foregroundColor(Color.secondary)
+                    }
+                    Text("Se a página do Google deu erro ou fechou, clique em Tentar de novo.")
+                        .font(.caption)
                         .foregroundColor(Color.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 440)
                 }
             }
             Button("Trocar a credencial do Google") {

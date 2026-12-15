@@ -362,7 +362,8 @@ final class Store: ObservableObject {
     }
 
     func signIn() {
-        guard !signingIn else { return }
+        // Um novo clique durante a espera cancela a tentativa anterior e comeca outra.
+        if signingIn { auth.cancelSignIn() }
         signingIn = true
         message = nil
         Task {
@@ -372,6 +373,9 @@ final class Store: ObservableObject {
                 sync = .idle
                 await refresh()
                 showSettings = true
+            } catch AgendaError.cancelled {
+                // Substituida por uma tentativa nova, que cuida do estado.
+                return
             } catch {
                 message = describeError(error)
             }

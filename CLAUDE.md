@@ -127,6 +127,8 @@ log show --last 10m --style compact --predicate 'process == "chronod" AND catego
 - Login do Google: tela de "app não verificado" é esperada, porque o app não passa pela verificação do Google.
 - `brew install xcodegen` compila do zero na máquina `macos-26-intel` (Homebrew Tier 3) e levou 8 minutos, estourando o limite de 10. O `build.sh` baixa o binário pronto, com versão e SHA-256 fixos.
 - Regra do Rafael: execução que passar de 10 minutos é cancelada e disparada de novo. Primeira execução (arm64) ficou 10 minutos na fila.
+- 1.0.1: o botão "Entrar com o Google" ficava desativado por até 5 minutos se a página do Google desse erro (o app esperava a volta do login). Agora um novo clique cancela a espera e começa outro login ("Tentar de novo"). A janela também passou a abrir na tela onde está o mouse (com várias telas ela abria em outra).
+- Login do Google com erro 500 na tela de consentimento logo depois de criar a credencial, publicar o app e declarar o escopo: causa não confirmada, pode ser demora de propagação do Google.
 - Não chamar `reloadAllTimelines()` de programa solto (seção 6 do guia).
 - Compilar a extensão só com `xcodebuild` (XcodeGen), nunca com `swiftc` direto (seção 3 do guia). O `swiftc` direto só é usado na ferramenta de prévias.
 - No gerador de prévias, `ScrollView` também sai em branco no `ImageRenderer` (as telas de configuração ficaram brancas). Em modo de prévia (`store.previewMode`) o conteúdo vai direto, sem rolagem.

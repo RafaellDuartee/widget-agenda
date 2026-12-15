@@ -59,8 +59,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.setFrameAutosaveName("AgendaMainWindow")
             window = w
         }
+        if let w = window { placeOnMouseScreen(w) }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    // Leva a janela para a tela onde esta o mouse (com varias telas, ela podia abrir em outra).
+    private func placeOnMouseScreen(_ w: NSWindow) {
+        let mouse = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
+        if w.screen === screen { return }
+        let area = screen.visibleFrame
+        var f = w.frame
+        f.size.width = min(f.size.width, area.width)
+        f.size.height = min(f.size.height, area.height)
+        f.origin.x = area.midX - f.size.width / 2
+        f.origin.y = area.midY - f.size.height / 2
+        w.setFrame(f, display: true)
     }
 
     @objc func openSettings() {
