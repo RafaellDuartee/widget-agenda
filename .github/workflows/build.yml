@@ -1,0 +1,48 @@
+name: Build Mac
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      maquina:
+        description: Tipo de maquina Mac do GitHub
+        default: macos-latest
+        type: choice
+        options: [macos-latest, macos-26-intel]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: ${{ inputs.maquina || 'macos-latest' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar app, widget, previas e icone
+        run: bash scripts/build.sh
+      - name: Montar e assinar
+        run: bash scripts/assemble.sh
+      - name: Testar o app e o pedido de recarga
+        run: bash scripts/check-app.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda
+          if-no-files-found: ignore
+          path: |
+            out/*.zip
+            build/previews/*.png
+            build/xcodebuild.log
+      - name: Publicar no ramo builds
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD)
+          mkdir -p /tmp/pub && cd /tmp/pub
+          cp "$GITHUB_WORKSPACE"/out/*.zip .
+          for f in *.zip; do split -b 90m "$f" "$f.part-"; rm "$f"; done
+          cp "$GITHUB_WORKSPACE"/build/previews/*.png .
+          echo "$SHA" > BUILD.txt
+          git init -q -b builds
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add -A && git commit -qm "build $SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds

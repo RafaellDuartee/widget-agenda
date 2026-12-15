@@ -1,0 +1,6 @@
+build/
+out/
+Agenda.xcodeproj/
+widget/Info.generated.plist
+app/Info.generated.plist
+.DS_Store
